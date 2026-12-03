@@ -1,4 +1,4 @@
-import {sortMap} from "../lib/sort.js";
+import {sortMap, sortCollection} from "../lib/sort.js";
 
 export function initSorting(columns) {
     let field = '';
@@ -24,14 +24,6 @@ export function initSorting(columns) {
             }
         });
 
-         if (order === 'none' || !field) {
-            return data;
-        }
-
-        return [...data].sort((a, b) => {
-            if (a[field] < b[field]) return order === 'asc' ? -1 : 1;
-            if (a[field] > b[field]) return order === 'asc' ? 1 : -1;
-            return 0;
-        });
+        return sortCollection(data, field, order);
     };
 }
