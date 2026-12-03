@@ -30,6 +30,22 @@ export function initFiltering(elements, indexes) {
 
         const compare = createComparison(defaultRules);
 
-        return data.filter(row => compare(row, state));
+        const normalizedState = {...state};
+
+        if ('totalFrom' in normalizedState || 'totalTo' in normalizedState) {
+            const from = normalizedState.totalFrom !== '' && normalizedState.totalFrom !== undefined
+                ? Number(normalizedState.totalFrom)
+                : undefined;
+            const to = normalizedState.totalTo !== '' && normalizedState.totalTo !== undefined
+                ? Number(normalizedState.totalTo)
+                : undefined;
+
+            normalizedState.total = [from, to];
+
+            delete normalizedState.totalFrom;
+            delete normalizedState.totalTo;
+        }
+
+        return data.filter(row => compare(row, normalizedState));
     };
 }
