@@ -1,10 +1,9 @@
-import {createComparison, rules, skipEmptyTargetValues} from "../lib/utils.js";
+import {createComparison, rules} from "../lib/compare.js";
 
 export function initSearching(elements, searchField) {
-
     const compare = createComparison(
-        skipEmptyTargetValues,
-        rules.searchMultipleFields(searchField, ['date', 'customer', 'seller'], false)
+        ['skipEmptyTargetValues'],
+        [rules.searchMultipleFields(searchField, ['date', 'customer', 'seller'], false)]
     );
 
     return (data, state) => {
