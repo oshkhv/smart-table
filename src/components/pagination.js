@@ -3,9 +3,10 @@ import {getPages} from "../lib/utils.js";
 export function initPagination(settings, createPage) {
     const {pages, fromRow, toRow, totalRows} = settings;
 
-    return (data, state, action) => {
-        const rowsPerPage = state.rowsPerPage;
-        const pageCount = Math.ceil(data.length / rowsPerPage);
+    let pageCount;
+
+    const applyPagination = (query, state, action) => {
+        const limit = state.rowsPerPage;
         let page = state.page;
 
         if (action) switch (action.name) {
@@ -14,6 +15,15 @@ export function initPagination(settings, createPage) {
             case 'first': page = 1; break;
             case 'last': page = pageCount; break;
         }
+
+        return Object.assign({}, query, {
+            limit,
+            page
+        });
+    };
+
+    const updatePagination = (total, { page, limit }) => {
+        pageCount = Math.ceil(total / limit);
 
         const pageTemplate = pages.firstElementChild.cloneNode(true);
         pages.firstElementChild.remove();
@@ -24,11 +34,13 @@ export function initPagination(settings, createPage) {
             return createPage(el, pageNumber, pageNumber === page);
         }));
 
-        fromRow.textContent = (page - 1) * rowsPerPage + 1;
-        toRow.textContent = Math.min(page * rowsPerPage, data.length);
-        totalRows.textContent = data.length;
+        fromRow.textContent = (page - 1) * limit + 1;
+        toRow.textContent = Math.min(page * limit, total);
+        totalRows.textContent = total;
+    };
 
-        const skip = (page - 1) * rowsPerPage;
-        return data.slice(skip, skip + rowsPerPage);
+    return {
+        updatePagination,
+        applyPagination
     };
 }
